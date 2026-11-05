@@ -306,7 +306,7 @@ class JWKSView(View):
     def get(self, request, *args, **kwargs):
         return JsonResponse(self.tool_conf.get_jwks(), safe=False)
 
-class CreateRegistrationTokenView(edit.CreateView):
+class CreateRegistrationTokenView(mixins.MustBeSuperuserMixin, edit.CreateView):
     model = LTIConsumerRegistrationToken
     template_name = 'numbas_lti/lti_13/registration/create_token.html'
     form_class = numbas_lti.forms.CreateRegistrationTokenForm
@@ -324,7 +324,7 @@ class CreateRegistrationTokenView(edit.CreateView):
         context['platform_name'] = self.request.GET.get('platform')
         return context
 
-class RegistrationTokenView(detail.DetailView):
+class RegistrationTokenView(mixins.MustBeSuperuserMixin, detail.DetailView):
     model = LTIConsumerRegistrationToken
     context_object_name = 'token'
     template_name = 'numbas_lti/lti_13/registration/view_token.html'

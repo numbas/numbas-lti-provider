@@ -1,6 +1,7 @@
 from django import http
 from django.conf import settings
 from django.core.exceptions import PermissionDenied, SuspiciousOperation
+from django.contrib.auth.mixins import UserPassesTestMixin
 from django.http import QueryDict
 from django.templatetags.static import static
 from django.shortcuts import redirect, render
@@ -76,6 +77,10 @@ def request_is_student(request):
 
 def static_view(template_name):
     return generic.TemplateView.as_view(template_name=template_name)
+
+class MustBeSuperuserMixin(UserPassesTestMixin):
+    def test_func(self):
+        return self.request.user.is_superuser
 
 class LTI_13_Mixin:
     """
