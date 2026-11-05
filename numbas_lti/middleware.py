@@ -1,4 +1,5 @@
 import logging
+from django.core.exceptions import SuspiciousOperation
 from pylti1p3.contrib.django import DjangoCacheDataStorage
 from pylti1p3.contrib.django.lti1p3_tool_config import DjangoDbToolConf
 from pylti1p3.exception import LtiException
@@ -32,6 +33,9 @@ def get_lti_13_context(message_launch):
         lti_tool = message_launch.get_tool_conf().get_lti_tool(iss, client_id)
 
         consumer = lti_tool.numbas.consumer
+
+        if consumer.deleted:
+            raise SuspiciousOperation(f"The specified LTI platform is not recognised.")
 
         instance_claim = message_launch_data.get('https://purl.imsglobal.org/spec/lti/claim/tool_platform', {})
 
@@ -104,6 +108,9 @@ class NumbasLTIResourceMiddleware(object):
 
             consumer_key = request.LTI.get('oauth_consumer_key')
             consumer = LTIConsumer.objects.get(lti_11__key=consumer_key)
+
+            if consumer.deleted:
+                raise SuspiciousOperation(f"The specified LTI platform is not recognised.")
 
             context, _ = LTIContext.objects.get_or_create(
                 context_id=context_id,
